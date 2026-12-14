@@ -157,12 +157,19 @@ public final class Markdowns {
      * @return html
      */
     public static String clean(final String html) {
-        final Safelist whitelist = Safelist.relaxed();
-        // 允许代码块语言高亮信息
-        whitelist.addAttributes("pre", "class").
+        final Safelist whitelist = Safelist.relaxed().preserveRelativeLinks(true).
+                addTags("del", "s", "input").
+                addAttributes("input", "checked").
+                addEnforcedAttribute("input", "type", "checkbox").
+                addEnforcedAttribute("input", "disabled", "disabled").
+                addAttributes("a", "target").
+                addAttributes("pre", "class").
                 addAttributes("div", "class", "data-code").
                 addAttributes("span", "class").
                 addAttributes("code", "class");
+        for (int level = 1; level <= 6; level++) {
+            whitelist.addAttributes("h" + level, "id");
+        }
         final Document.OutputSettings outputSettings = new Document.OutputSettings();
         outputSettings.prettyPrint(false);
         return Jsoup.clean(html, Latkes.getServePath(), whitelist, outputSettings);
@@ -257,8 +264,8 @@ public final class Markdowns {
             doc.outputSettings().prettyPrint(false);
             Images.qiniuImgProcessing(doc);
 
-            String ret = doc.body().html();
-            ret = StringUtils.trim(ret);
+            // Sanitize both renderers' final output after all HTML transformations, before caching.
+            final String ret = clean(StringUtils.trim(doc.body().html()));
 
             // cache it
             putHTML(markdownText, ret);
