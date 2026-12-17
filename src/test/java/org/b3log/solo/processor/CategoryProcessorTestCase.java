@@ -11,16 +11,19 @@
  */
 package org.b3log.solo.processor;
 
-import org.apache.commons.lang3.StringUtils;
 import org.b3log.latke.Keys;
 import org.b3log.solo.AbstractTestCase;
 import org.b3log.solo.MockRequest;
 import org.b3log.solo.MockResponse;
 import org.b3log.solo.model.Category;
 import org.b3log.solo.model.Option;
+import org.b3log.solo.util.Skins;
 import org.json.JSONObject;
+import org.jsoup.Jsoup;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import java.util.Set;
 
 /**
  * {@link CategoryProcessor} test case.
@@ -51,14 +54,22 @@ public class CategoryProcessorTestCase extends AbstractTestCase {
         MockResponse response = mockResponse();
         mockDispatcher(request, response);
 
-        request = mockRequest();
-        request.setRequestURI("/category/cate1");
-        request.setMethod("GET");
-        request.setAttribute(Keys.TEMPLATE_DIR_NAME, Option.DefaultPreference.DEFAULT_SKIN_DIR_NAME);
-        response = mockResponse();
-        mockDispatcher(request, response);
+        final Set<String> skins = Skins.getSkinDirNames();
+        Assert.assertTrue(skins.contains("Community"));
+        for (final String skin : skins) {
+            request = mockRequest();
+            request.setRequestURI("/category/cate1");
+            request.setMethod("GET");
+            request.setParameter(Option.CATEGORY_C_SKIN, skin);
+            response = mockResponse();
+            mockDispatcher(request, response);
+            Assert.assertEquals(request.getAttribute(Keys.TEMPLATE_DIR_NAME), skin);
 
-        final String content = response.getString();
-        Assert.assertTrue(StringUtils.contains(content, "<title>分类1 - Solo 的个人博客</title>"));
+            final String content = response.getString();
+            Assert.assertTrue(content.contains("<title>分类1 - Solo 的个人博客</title>"), skin);
+            if ("Community".equals(skin)) {
+                Assert.assertTrue(Jsoup.parse(content).select("h2").text().contains("分类1 (1)"), skin);
+            }
+        }
     }
 }
