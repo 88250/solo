@@ -158,8 +158,6 @@ public class CategoryProcessor {
                 return;
             }
 
-            dataModel.put(Category.CATEGORY, category);
-
             final JSONObject preference = optionQueryService.getPreference();
             final int pageSize = preference.getInt(Option.ID_C_ARTICLE_LIST_DISPLAY_COUNT);
             final String categoryId = category.optString(Keys.OBJECT_ID);
@@ -167,16 +165,19 @@ public class CategoryProcessor {
             final JSONObject result = articleQueryService.getCategoryArticles(categoryId, currentPageNum, pageSize);
             final List<JSONObject> articles = (List<JSONObject>) result.opt(Keys.RESULTS);
 
-            final int pageCount = result.optJSONObject(Pagination.PAGINATION).optInt(Pagination.PAGINATION_PAGE_COUNT);
+            final JSONObject pagination = result.getJSONObject(Pagination.PAGINATION);
+            final int pageCount = pagination.optInt(Pagination.PAGINATION_PAGE_COUNT);
             if (0 == pageCount) {
                 context.sendError(404);
                 return;
             }
 
+            category.put(Category.CATEGORY_T_PUBLISHED_ARTICLE_COUNT, pagination.getInt(Pagination.PAGINATION_RECORD_COUNT));
+            dataModel.put(Category.CATEGORY, category);
             Skins.fillLangs(preference.optString(Option.ID_C_LOCALE_STRING), (String) context.attr(Keys.TEMPLATE_DIR_NAME), dataModel);
             dataModelService.setArticlesExProperties(context, articles, preference);
 
-            final List<Integer> pageNums = (List) result.optJSONObject(Pagination.PAGINATION).opt(Pagination.PAGINATION_PAGE_NUMS);
+            final List<Integer> pageNums = (List) pagination.opt(Pagination.PAGINATION_PAGE_NUMS);
             fillPagination(dataModel, pageCount, currentPageNum, articles, pageNums);
             dataModel.put(Common.PATH, "/category/" + URLs.encode(categoryURI));
 
