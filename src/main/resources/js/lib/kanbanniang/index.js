@@ -1,5 +1,8 @@
 var soloKanbanniang = {
   clearTime: '',
+  chatTimer: null,
+  chats: ['想聊点什么呢？', '我在这儿陪你看文章呀~'],
+  lastChat: '',
   showMessage: function (text, timeout) {
     if (sessionStorage.getItem('soloKanbanniang') === 'close') {
       return
@@ -83,6 +86,14 @@ var soloKanbanniang = {
       url: Label.staticServePath + '/js/lib/kanbanniang/tips.json',
       dataType: 'json',
       success: function (result) {
+        if (Array.isArray(result.chat)) {
+          var chats = Array.from(new Set(result.chat)).filter(function (text) {
+            return typeof text === 'string' && text.trim()
+          })
+          if (chats.length > 1) {
+            soloKanbanniang.chats = chats
+          }
+        }
         $.each(result.mouseover, function (index, tips) {
           $(document).on('mouseover', tips.selector, function () {
             soloKanbanniang.showMessage(
@@ -141,6 +152,7 @@ var soloKanbanniang = {
     $('#soloKanbanniangClose').click(function () {
       soloKanbanniang.showMessage('愿你有一天能与重要的人重逢', 1300, true)
       sessionStorage.setItem('soloKanbanniang', 'close')
+      window.clearInterval(soloKanbanniang.chatTimer)
       window.setTimeout(function () {
         $('.solo-kanbanniang').hide()
       }, 1300)
@@ -208,20 +220,21 @@ var soloKanbanniang = {
 
     soloKanbanniang.bgChange()
 
-    window.setInterval(soloKanbanniang.showChat, 30000)
+    this.chatTimer = window.setInterval(soloKanbanniang.showChat, 30000)
 
     $(document).on('copy', function () {
       soloKanbanniang.showMessage('你都复制了些什么呀，转载要记得加上出处哦', 5000, true)
     })
   },
   showChat: function () {
-    if (sessionStorage.getItem('soloKanbanniang') !== 'close') {
-      $.getJSON(
-        'https://api.imjad.cn/hitokoto/?cat=&charset=utf-8&length=55&encode=json',
-        function (result) {
-          soloKanbanniang.showMessage(result.hitokoto, 5000)
-        })
+    if (sessionStorage.getItem('soloKanbanniang') === 'close') {
+      return
     }
+    var chats = soloKanbanniang.chats.filter(function (text) {
+      return text !== soloKanbanniang.lastChat
+    })
+    soloKanbanniang.lastChat = chats[Math.floor(Math.random() * chats.length)]
+    soloKanbanniang.showMessage(soloKanbanniang.lastChat, 5000)
   },
   bgChange: function () {
     $('.solo-kanbanniang').
