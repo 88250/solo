@@ -100,8 +100,10 @@ public class SearchProcessor {
         context.setRenderer(renderer);
 
         try {
-            final InputStream resourceAsStream = SearchProcessor.class.getResourceAsStream("/opensearch.xml");
-            String content = IOUtils.toString(resourceAsStream, StandardCharsets.UTF_8);
+            String content;
+            try (final InputStream resourceAsStream = SearchProcessor.class.getResourceAsStream("/opensearch.xml")) {
+                content = IOUtils.toString(resourceAsStream, StandardCharsets.UTF_8);
+            }
             final JSONObject preference = optionQueryService.getPreference();
             content = StringUtils.replace(content, "${blogTitle}", Jsoup.clean(preference.optString(Option.ID_C_BLOG_TITLE), Safelist.none()));
             content = StringUtils.replace(content, "${blogSubtitle}", Jsoup.clean(preference.optString(Option.ID_C_BLOG_SUBTITLE), Safelist.none()));
