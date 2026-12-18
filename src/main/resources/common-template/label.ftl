@@ -11,13 +11,26 @@
     See the Mulan PSL v2 for more details.
 
 -->
+<#include "code-themes.ftl">
+<#assign codeTheme = hljsTheme>
+<#if luteAvailable>
+    <#assign codeTheme = codeTheme?remove_beginning("base16/")>
+<#elseif !codeThemes?seq_contains(codeTheme) && codeThemes?seq_contains("base16/" + codeTheme)>
+    <#assign codeTheme = "base16/" + codeTheme>
+</#if>
+<#if !codeThemes?seq_contains(codeTheme)>
+    <#assign codeTheme = "github">
+</#if>
+<#if luteAvailable>
+  <link rel="stylesheet" href="${staticServePath}/js/lib/vditor/dist/js/highlight.js/styles/${codeTheme}.css">
+</#if>
 <script>
   var Label = {
     speech: ${speech?c},
     servePath: "${servePath}",
     staticServePath: "${staticServePath}",
     luteAvailable: ${luteAvailable?c},
-    hljsStyle: '${hljsTheme}',
+    hljsStyle: '${codeTheme}',
     langLabel: "${langLabel}",
     version: "${version}",
     staticSite: ${staticSite?c},

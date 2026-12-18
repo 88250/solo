@@ -85,7 +85,10 @@ admin.preference = {
         }
 
         $('#articleListDisplay').val(preference.articleListStyle)
-        $('#hljsTheme').val(preference.hljsTheme)
+        const theme = $('#hljsTheme').val(preference.hljsTheme)
+        if (!theme.val()) {
+          theme.val(Label.hljsStyle)
+        }
         $('#feedOutputMode').val(preference.feedOutputMode)
         $('#feedOutputCnt').val(preference.feedOutputCnt)
         $('#faviconURL').val(preference.faviconURL)

@@ -309,7 +309,7 @@ window.Util = {
     if (typeof Vditor === "undefined") {
       $.ajax({
         method: 'GET',
-        url: `${Label.staticServePath}/js/lib/vditor/dist/index.min.js?v=3.9.7`,
+        url: `${Label.staticServePath}/js/lib/vditor/dist/index.min.js?v=4.0.2-alpha.15`,
         dataType: 'script',
         cache: true,
         success: () => {

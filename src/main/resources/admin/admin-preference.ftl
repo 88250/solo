@@ -88,45 +88,13 @@
                     </select>
                 </label>
                 <label>
-                    <a href="https://xyproto.github.io/splash/docs/longer/all.html"
+                    <a href="<#if luteAvailable>https://xyproto.github.io/splash/docs/longer/all.html<#else>https://highlightjs.org/demo</#if>"
                        target="_blank">${previewLabel}</a>${hljsThemeLabel}
                     <select id="hljsTheme">
-                        <option value="abap">abap</option>
-                        <option value="algol">algol</option>
-                        <option value="algol_nu">algol_nu</option>
-                        <option value="arduino">arduino</option>
-                        <option value="autumn">autumn</option>
-                        <option value="borland">borland</option>
-                        <option value="bw">bw</option>
-                        <option value="colorful">colorful</option>
-                        <option value="dracula">dracula</option>
-                        <option value="emacs">emacs</option>
-                        <option value="friendly">friendly</option>
-                        <option value="fruity">fruity</option>
-                        <option value="github">github</option>
-                        <option value="igor">igor</option>
-                        <option value="lovelace">lovelace</option>
-                        <option value="manni">manni</option>
-                        <option value="monokai">monokai</option>
-                        <option value="monokailight">monokailight</option>
-                        <option value="murphy">murphy</option>
-                        <option value="native">native</option>
-                        <option value="paraiso-dark">paraiso-dark</option>
-                        <option value="paraiso-light">paraiso-light</option>
-                        <option value="pastie">pastie</option>
-                        <option value="perldoc">perldoc</option>
-                        <option value="pygments">pygments</option>
-                        <option value="rainbow_dash">rainbow_dash</option>
-                        <option value="rrt">rrt</option>
-                        <option value="solarized-dark">solarized-dark</option>
-                        <option value="solarized-dark256">solarized-dark256</option>
-                        <option value="solarized-light">solarized-light</option>
-                        <option value="swapoff">swapoff</option>
-                        <option value="tango">tango</option>
-                        <option value="trac">trac</option>
-                        <option value="vim">vim</option>
-                        <option value="vs">vs</option>
-                        <option value="xcode">xcode</option>
+                        <#include "../common-template/code-themes.ftl">
+                        <#list codeThemes as theme>
+                            <option value="${theme}">${theme}</option>
+                        </#list>
                     </select>
                 </label>
                 <label>
