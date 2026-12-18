@@ -274,19 +274,19 @@ public class StaticSiteConsole {
         filePath = StringUtils.replace(filePath, "?", "/");
         filePath = StringUtils.replace(filePath, "=", "/");
         FileUtils.forceMkdir(new File(staticSitePath + filePath));
-        final OutputStream outputStream = new FileOutputStream(staticSitePath + filePath + "/index.html");
-        String html = Mocks.mockRequest(uri, scheme, host);
-        IOUtils.write(html, outputStream, StandardCharsets.UTF_8);
-        outputStream.close();
+        final String html = Mocks.mockRequest(uri, scheme, host);
+        try (final OutputStream outputStream = new FileOutputStream(staticSitePath + filePath + "/index.html")) {
+            IOUtils.write(html, outputStream, StandardCharsets.UTF_8);
+        }
         LOGGER.log(Level.INFO, "Generated a page [" + uri + "]");
     }
 
     private static void genURI(final String uri) throws Exception {
         FileUtils.forceMkdirParent(new File(staticSitePath + uri));
-        final OutputStream outputStream = new FileOutputStream(staticSitePath + uri);
-        String html = Mocks.mockRequest(uri, scheme, host);
-        IOUtils.write(html, outputStream, StandardCharsets.UTF_8);
-        outputStream.close();
+        final String html = Mocks.mockRequest(uri, scheme, host);
+        try (final OutputStream outputStream = new FileOutputStream(staticSitePath + uri)) {
+            IOUtils.write(html, outputStream, StandardCharsets.UTF_8);
+        }
         LOGGER.log(Level.INFO, "Generated a file [" + uri + "]");
     }
 
@@ -294,15 +294,15 @@ public class StaticSiteConsole {
         if (!StringUtils.endsWithIgnoreCase(permalink, ".html") && !StringUtils.endsWithIgnoreCase(permalink, ".htm")) {
             FileUtils.forceMkdir(new File(staticSitePath + permalink));
             final String html = Mocks.mockRequest(permalink, scheme, host);
-            final OutputStream outputStream = new FileOutputStream(staticSitePath + permalink + "/index.html");
-            IOUtils.write(html, outputStream, StandardCharsets.UTF_8);
-            outputStream.close();
+            try (final OutputStream outputStream = new FileOutputStream(staticSitePath + permalink + "/index.html")) {
+                IOUtils.write(html, outputStream, StandardCharsets.UTF_8);
+            }
         } else {
             FileUtils.forceMkdirParent(new File(staticSitePath + permalink));
             final String html = Mocks.mockRequest(permalink, scheme, host);
-            final OutputStream outputStream = new FileOutputStream(staticSitePath + permalink);
-            IOUtils.write(html, outputStream, StandardCharsets.UTF_8);
-            outputStream.close();
+            try (final OutputStream outputStream = new FileOutputStream(staticSitePath + permalink)) {
+                IOUtils.write(html, outputStream, StandardCharsets.UTF_8);
+            }
         }
         LOGGER.log(Level.INFO, "Generated an article [" + permalink + "]");
     }
