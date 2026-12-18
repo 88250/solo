@@ -3096,6 +3096,10 @@ button#submitArticle:hover {
 .vditor-toolbar label {
   margin-bottom: 0;
 }
+.form .vditor-find__row > label {
+  display: flex;
+  margin: 0;
+}
 .vditor .vditor-textarea {
   border: 0;
   resize: none;
